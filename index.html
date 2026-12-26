@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoogibärs Audio-Eingangstest</title>
+<style>
+:root{--bg:#121417;--panel:#1b1e23;--panel2:#22262d;--line:#30353d;--text:#ece8df;--mute:#9aa1ab;--amber:#f2b33d;--ok:#5fcf80;--bad:#f06a5a;--cyan:#4cc9d9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:22px 18px 80px}
+header{display:flex;gap:14px;align-items:center;margin-bottom:10px}header .hoogi{height:56px;width:auto;image-rendering:pixelated}
+h1{font-size:26px;margin:0}h2{font-size:20px;margin:0 0 6px}h3{font-size:16px;margin:16px 0 6px;color:var(--amber)}
+.sub{color:var(--mute);margin:2px 0 0}.muted{color:var(--mute)}.small{font-size:13.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.btn{appearance:none;border:0;border-radius:10px;padding:10px 16px;font:600 15px system-ui;cursor:pointer;background:var(--amber);color:#1a1408}
+.btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;max-width:100%}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 2px}.steps span{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--panel2);color:var(--mute)}.steps .on{background:var(--amber);color:#1a1408}.steps .done{color:var(--ok)}
+.meter{height:14px;border-radius:7px;background:#0c0e10;border:1px solid var(--line);overflow:hidden;position:relative}.meter i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--ok),var(--amber) 80%,var(--bad));width:0}
+.meter b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text);left:0}
+.tuner{font:700 44px/1 ui-monospace,Menlo,monospace;letter-spacing:.02em}.cents{font:600 15px ui-monospace,Menlo,monospace;color:var(--mute)}
+.prompt{font-size:22px;font-weight:700;margin:6px 0}.big{font-size:48px;font-weight:800;color:var(--amber);font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--amber)}
+.say{display:flex;gap:10px;align-items:flex-start;background:#f6efe2;color:#2a2219;border-radius:12px;padding:10px 14px;margin:10px 0}.say p{margin:0}.say .hoogi{height:44px;width:auto;flex:none;image-rendering:pixelated}
+pre{white-space:pre-wrap;background:#0c0e10;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px;max-height:300px;overflow:auto}
+.att{display:inline-block;min-width:22px;text-align:center;border-radius:6px;padding:0 4px;margin-right:4px;font-weight:700}
+.att.ok{background:rgba(95,207,128,.15)}.att.bad{background:rgba(240,106,90,.15)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><svg class="hoogi gtr" viewBox="0 0 22 19" shape-rendering="crispEdges" role="img" aria-label="Hoogibär mit E-Gitarre"><rect x="3" y="0" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="4" y="0" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="11" y="0" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="12" y="0" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="2" y="1" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="3" y="1" width="1.02" height="1.02" fill="#D9A066"/><rect x="4" y="1" width="1.02" height="1.02" fill="#D9A066"/><rect x="5" y="1" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="10" y="1" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="11" y="1" width="1.02" height="1.02" fill="#D9A066"/><rect x="12" y="1" width="1.02" height="1.02" fill="#D9A066"/><rect x="13" y="1" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="2" y="2" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="3" y="2" width="1.02" height="1.02" fill="#D9A066"/><rect x="4" y="2" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="5" y="2" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="6" y="2" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="7" y="2" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="8" y="2" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="9" y="2" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="10" y="2" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="11" y="2" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="12" y="2" width="1.02" height="1.02" fill="#D9A066"/><rect x="13" y="2" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="2" y="3" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="3" y="3" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="4" y="3" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="5" y="3" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="6" y="3" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="7" y="3" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="8" y="3" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="9" y="3" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="10" y="3" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="11" y="3" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="12" y="3" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="13" y="3" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="1" y="4" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="2" y="4" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="3" y="4" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="4" y="4" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="5" y="4" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="6" y="4" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="7" y="4" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="8" y="4" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="9" y="4" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="10" y="4" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="11" y="4" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="12" y="4" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="13" y="4" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="14" y="4" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="1" y="5" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="2" y="5" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="3" y="5" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="4" y="5" width="1.02" height="1.02" fill="#120c1f"/><rect x="5" y="5" width="1.02" height="1.02" fill="#ffffff"/><rect x="6" y="5" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="7" y="5" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="8" y="5" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="9" y="5" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="10" y="5" width="1.02" height="1.02" fill="#120c1f"/><rect x="11" y="5" width="1.02" height="1.02" fill="#ffffff"/><rect x="12" y="5" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="13" y="5" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="14" y="5" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="1" y="6" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="2" y="6" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="3" y="6" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="4" y="6" width="1.02" height="1.02" fill="#120c1f"/><rect x="5" y="6" width="1.02" height="1.02" fill="#120c1f"/><rect x="6" y="6" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="7" y="6" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="8" y="6" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="9" y="6" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="10" y="6" width="1.02" height="1.02" fill="#120c1f"/><rect x="11" y="6" width="1.02" height="1.02" fill="#120c1f"/><rect x="12" y="6" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="13" y="6" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="14" y="6" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="1" y="7" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="2" y="7" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="3" y="7" width="1.02" height="1.02" fill="#ff8fb1"/><rect x="4" y="7" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="5" y="7" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="6" y="7" width="1.02" height="1.02" fill="#D9A066"/><rect x="7" y="7" width="1.02" height="1.02" fill="#D9A066"/><rect x="8" y="7" width="1.02" height="1.02" fill="#D9A066"/><rect x="9" y="7" width="1.02" height="1.02" fill="#D9A066"/><rect x="10" y="7" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="11" y="7" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="12" y="7" width="1.02" height="1.02" fill="#ff8fb1"/><rect x="13" y="7" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="14" y="7" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="1" y="8" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="2" y="8" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="3" y="8" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="4" y="8" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="5" y="8" width="1.02" height="1.02" fill="#D9A066"/><rect x="6" y="8" width="1.02" height="1.02" fill="#D9A066"/><rect x="7" y="8" width="1.02" height="1.02" fill="#120c1f"/><rect x="8" y="8" width="1.02" height="1.02" fill="#120c1f"/><rect x="9" y="8" width="1.02" height="1.02" fill="#D9A066"/><rect x="10" y="8" width="1.02" height="1.02" fill="#D9A066"/><rect x="11" y="8" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="12" y="8" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="13" y="8" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="14" y="8" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="2" y="9" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="3" y="9" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="4" y="9" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="5" y="9" width="1.02" height="1.02" fill="#D9A066"/><rect x="6" y="9" width="1.02" height="1.02" fill="#D9A066"/><rect x="7" y="9" width="1.02" height="1.02" fill="#7a2a2a"/><rect x="8" y="9" width="1.02" height="1.02" fill="#7a2a2a"/><rect x="9" y="9" width="1.02" height="1.02" fill="#D9A066"/><rect x="10" y="9" width="1.02" height="1.02" fill="#D9A066"/><rect x="11" y="9" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="12" y="9" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="13" y="9" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="3" y="10" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="4" y="10" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="5" y="10" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="6" y="10" width="1.02" height="1.02" fill="#D9A066"/><rect x="7" y="10" width="1.02" height="1.02" fill="#D9A066"/><rect x="8" y="10" width="1.02" height="1.02" fill="#D9A066"/><rect x="9" y="10" width="1.02" height="1.02" fill="#D9A066"/><rect x="10" y="10" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="11" y="10" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="12" y="10" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="2" y="11" width="1.02" height="1.02" fill="#f2f2f2"/><rect x="3" y="11" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="4" y="11" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="5" y="11" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="6" y="11" width="1.02" height="1.02" fill="#ffffff"/><rect x="7" y="11" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="8" y="11" width="1.02" height="1.02" fill="#ffffff"/><rect x="9" y="11" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="10" y="11" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="11" y="11" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="12" y="11" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="13" y="11" width="1.02" height="1.02" fill="#f2f2f2"/><rect x="1" y="12" width="1.02" height="1.02" fill="#f2f2f2"/><rect x="2" y="12" width="1.02" height="1.02" fill="#f2f2f2"/><rect x="3" y="12" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="4" y="12" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="5" y="12" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="6" y="12" width="1.02" height="1.02" fill="#ffffff"/><rect x="7" y="12" width="1.02" height="1.02" fill="#ffffff"/><rect x="8" y="12" width="1.02" height="1.02" fill="#ffffff"/><rect x="9" y="12" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="10" y="12" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="11" y="12" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="12" y="12" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="13" y="12" width="1.02" height="1.02" fill="#f2f2f2"/><rect x="14" y="12" width="1.02" height="1.02" fill="#f2f2f2"/><rect x="1" y="13" width="1.02" height="1.02" fill="#f2f2f2"/><rect x="2" y="13" width="1.02" height="1.02" fill="#f2f2f2"/><rect x="3" y="13" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="4" y="13" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="5" y="13" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="6" y="13" width="1.02" height="1.02" fill="#ffffff"/><rect x="7" y="13" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="8" y="13" width="1.02" height="1.02" fill="#ffffff"/><rect x="9" y="13" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="10" y="13" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="11" y="13" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="12" y="13" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="13" y="13" width="1.02" height="1.02" fill="#f2f2f2"/><rect x="14" y="13" width="1.02" height="1.02" fill="#f2f2f2"/><rect x="1" y="14" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="2" y="14" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="3" y="14" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="4" y="14" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="5" y="14" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="6" y="14" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="7" y="14" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="8" y="14" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="9" y="14" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="10" y="14" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="11" y="14" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="12" y="14" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="13" y="14" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="14" y="14" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="3" y="15" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="4" y="15" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="5" y="15" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="6" y="15" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="7" y="15" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="8" y="15" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="9" y="15" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="10" y="15" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="11" y="15" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="12" y="15" width="1.02" height="1.02" fill="#1B2A6B"/><rect x="3" y="16" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="4" y="16" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="5" y="16" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="6" y="16" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="9" y="16" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="10" y="16" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="11" y="16" width="1.02" height="1.02" fill="#8B5A2B"/><rect x="12" y="16" width="1.02" height="1.02" fill="#5C3A1A"/><rect x="2" y="17" width="1.02" height="1.02" fill="#ffffff"/><rect x="3" y="17" width="1.02" height="1.02" fill="#ffffff"/><rect x="4" y="17" width="1.02" height="1.02" fill="#ffffff"/><rect x="5" y="17" width="1.02" height="1.02" fill="#ffffff"/><rect x="6" y="17" width="1.02" height="1.02" fill="#9aa0b5"/><rect x="9" y="17" width="1.02" height="1.02" fill="#9aa0b5"/><rect x="10" y="17" width="1.02" height="1.02" fill="#ffffff"/><rect x="11" y="17" width="1.02" height="1.02" fill="#ffffff"/><rect x="12" y="17" width="1.02" height="1.02" fill="#ffffff"/><rect x="13" y="17" width="1.02" height="1.02" fill="#ffffff"/><rect x="2" y="18" width="1.02" height="1.02" fill="#9aa0b5"/><rect x="3" y="18" width="1.02" height="1.02" fill="#9aa0b5"/><rect x="4" y="18" width="1.02" height="1.02" fill="#9aa0b5"/><rect x="5" y="18" width="1.02" height="1.02" fill="#9aa0b5"/><rect x="10" y="18" width="1.02" height="1.02" fill="#9aa0b5"/><rect x="11" y="18" width="1.02" height="1.02" fill="#9aa0b5"/><rect x="12" y="18" width="1.02" height="1.02" fill="#9aa0b5"/><rect x="13" y="18" width="1.02" height="1.02" fill="#9aa0b5"/><rect x="20" y="7" width="1.02" height="1.02" fill="#e9c27c"/><rect x="21" y="7" width="1.02" height="1.02" fill="#e9c27c"/><rect x="19" y="8" width="1.02" height="1.02" fill="#e9c27c"/><rect x="20" y="8" width="1.02" height="1.02" fill="#e9c27c"/><rect x="21" y="8" width="1.02" height="1.02" fill="#e9c27c"/><rect x="18" y="9" width="1.02" height="1.02" fill="#e9c27c"/><rect x="19" y="9" width="1.02" height="1.02" fill="#e9c27c"/><rect x="16" y="10" width="1.02" height="1.02" fill="#e9c27c"/><rect x="17" y="10" width="1.02" height="1.02" fill="#e9c27c"/><rect x="2" y="11" width="1.02" height="1.02" fill="#d32f2f"/><rect x="5" y="11" width="1.02" height="1.02" fill="#d32f2f"/><rect x="14" y="11" width="1.02" height="1.02" fill="#e9c27c"/><rect x="15" y="11" width="1.02" height="1.02" fill="#e9c27c"/><rect x="2" y="12" width="1.02" height="1.02" fill="#d32f2f"/><rect x="3" y="12" width="1.02" height="1.02" fill="#d32f2f"/><rect x="5" y="12" width="1.02" height="1.02" fill="#d32f2f"/><rect x="6" y="12" width="1.02" height="1.02" fill="#d32f2f"/><rect x="12" y="12" width="1.02" height="1.02" fill="#e9c27c"/><rect x="13" y="12" width="1.02" height="1.02" fill="#e9c27c"/><rect x="2" y="13" width="1.02" height="1.02" fill="#d32f2f"/><rect x="3" y="13" width="1.02" height="1.02" fill="#d32f2f"/><rect x="4" y="13" width="1.02" height="1.02" fill="#d32f2f"/><rect x="5" y="13" width="1.02" height="1.02" fill="#d32f2f"/><rect x="6" y="13" width="1.02" height="1.02" fill="#f5f5f5"/><rect x="7" y="13" width="1.02" height="1.02" fill="#f5f5f5"/><rect x="8" y="13" width="1.02" height="1.02" fill="#d32f2f"/><rect x="9" y="13" width="1.02" height="1.02" fill="#e9c27c"/><rect x="10" y="13" width="1.02" height="1.02" fill="#e9c27c"/><rect x="11" y="13" width="1.02" height="1.02" fill="#e9c27c"/><rect x="1" y="14" width="1.02" height="1.02" fill="#d32f2f"/><rect x="2" y="14" width="1.02" height="1.02" fill="#d32f2f"/><rect x="3" y="14" width="1.02" height="1.02" fill="#d32f2f"/><rect x="4" y="14" width="1.02" height="1.02" fill="#d32f2f"/><rect x="5" y="14" width="1.02" height="1.02" fill="#f5f5f5"/><rect x="6" y="14" width="1.02" height="1.02" fill="#f5f5f5"/><rect x="7" y="14" width="1.02" height="1.02" fill="#f5f5f5"/><rect x="8" y="14" width="1.02" height="1.02" fill="#d32f2f"/><rect x="1" y="15" width="1.02" height="1.02" fill="#d32f2f"/><rect x="2" y="15" width="1.02" height="1.02" fill="#d32f2f"/><rect x="3" y="15" width="1.02" height="1.02" fill="#d32f2f"/><rect x="4" y="15" width="1.02" height="1.02" fill="#f5f5f5"/><rect x="5" y="15" width="1.02" height="1.02" fill="#f5f5f5"/><rect x="6" y="15" width="1.02" height="1.02" fill="#2b2b2b"/><rect x="7" y="15" width="1.02" height="1.02" fill="#d32f2f"/><rect x="8" y="15" width="1.02" height="1.02" fill="#d32f2f"/><rect x="2" y="16" width="1.02" height="1.02" fill="#d32f2f"/><rect x="3" y="16" width="1.02" height="1.02" fill="#d32f2f"/><rect x="4" y="16" width="1.02" height="1.02" fill="#d32f2f"/><rect x="5" y="16" width="1.02" height="1.02" fill="#d32f2f"/><rect x="6" y="16" width="1.02" height="1.02" fill="#d32f2f"/><rect x="7" y="16" width="1.02" height="1.02" fill="#d32f2f"/><rect x="3" y="17" width="1.02" height="1.02" fill="#8e1c1c"/><rect x="4" y="17" width="1.02" height="1.02" fill="#8e1c1c"/><rect x="5" y="17" width="1.02" height="1.02" fill="#8e1c1c"/><rect x="6" y="17" width="1.02" height="1.02" fill="#8e1c1c"/></svg><div><h1>Hoogibärs Audio-Eingangstest</h1><p class="sub">Vorbereitung für die macOS-App: Wie gut hört der Rechner deine Gitarre?</p></div></header>
+<div class="steps" id="steps"></div>
+<main id="app"></main>
+</div>
+<script>
+'use strict';
+/* =========================================================
+   Analyse (reines JS, auch ohne Audio testbar)
+   ========================================================= */
+const MT = (() => {
+  const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B', 'H'];
+  const midiName = m => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const toMidi = f => 69 + 12 * Math.log2(f / 440);
+  // YIN-Tonhöhe für einen Ausschnitt
+  function yin(buf, off, W, sr, fmin = 60, fmax = 1400) {
+    const tmin = Math.floor(sr / fmax), tmax = Math.min(Math.floor(sr / fmin), W - 1), d = new Float32Array(tmax + 1);
+    for (let t = tmin; t <= tmax; t++) { let s = 0; for (let i = 0; i < W - tmax; i++) { const x = buf[off + i] - buf[off + i + t]; s += x * x; } d[t] = s; }
+    let run = 0, best = -1; const cm = new Float32Array(tmax + 1);
+    for (let t = tmin; t <= tmax; t++) { run += d[t]; cm[t] = run > 0 ? d[t] * (t - tmin + 1) / run : 1; }
+    for (let t = tmin + 1; t < tmax; t++) if (cm[t] < 0.15 && cm[t] <= cm[t - 1] && cm[t] <= cm[t + 1]) { best = t; break; }
+    if (best < 0) { let mv = 1; for (let t = tmin + 1; t < tmax; t++) if (cm[t] < mv) { mv = cm[t]; best = t; } if (mv > 0.35) return { f: 0, c: 1 - mv }; }
+    const a = cm[best - 1], b = cm[best], c = cm[best + 1], den = a - 2 * b + c, sh = den ? 0.5 * (a - c) / den : 0;
+    return { f: sr / (best + sh), c: 1 - b };
+  }
+  const rms = (buf, off, n) => { let s = 0; for (let i = 0; i < n; i++) { const x = buf[off + i] || 0; s += x * x; } return Math.sqrt(s / n); };
+  const db = x => 20 * Math.log10(Math.max(x, 1e-9));
+  function peak(buf) { let p = 0, clip = 0; for (let i = 0; i < buf.length; i++) { const a = Math.abs(buf[i]); if (a > p) p = a; if (a > 0.985) clip++; } return { p, clip }; }
+  // Tonhöhenverlauf
+  function track(buf, sr, opt = {}) {
+    const W = opt.W || 2048, hop = opt.hop || 512, out = [];
+    for (let off = 0; off + W < buf.length; off += hop) { const r = rms(buf, off, W); const y = r > (opt.gate || 0.003) ? yin(buf, off, W, sr) : { f: 0, c: 0 }; out.push({ t: off / sr, r, f: y.f, c: y.c, m: y.f ? toMidi(y.f) : null }); }
+    return out;
+  }
+  // Einsatz (Onset) über Energie-Anstieg des hochpassgefilterten Signals
+  function onsets(buf, sr, opt = {}) {
+    const fr = opt.frame || 128, n = Math.floor(buf.length / fr), e = new Float32Array(n);
+    let prev = 0; for (let k = 0; k < n; k++) { let s = 0; for (let i = 0; i < fr; i++) { const x = buf[k * fr + i], hp = x - prev; prev = x; s += hp * hp; } e[k] = Math.sqrt(s / fr); }
+    const sorted = Array.from(e).sort((a, b) => a - b), floor = sorted[Math.floor(n * 0.3)] || 1e-6, thr = Math.max(floor * (opt.k || 6), opt.min || 0.004);
+    const res = [], gap = Math.floor((opt.gapMs || 120) / 1000 * sr / fr);
+    for (let k = 2; k < n; k++) if (e[k] > thr && e[k] > 1.8 * Math.max(e[k - 2], 1e-7) && (!res.length || k - res[res.length - 1] > gap)) res.push(k);
+    return res.map(k => { let j = k * fr; const lim = j - fr; const pk = Math.abs(buf[j]); while (j > lim && Math.abs(buf[j - 1]) > 0.05 * thr * 4) j--; return j / sr; });
+  }
+  // Ton bewerten: erwartete MIDI-Note
+  function noteResult(buf, sr, target) {
+    const tr = track(buf, sr), on = onsets(buf, sr)[0];
+    const pk = peak(buf), voiced = tr.filter(x => x.m != null && x.c > 0.8);
+    if (!voiced.length) return { ok: false, why: 'kein Ton erkannt', peakDb: db(pk.p) };
+    const t0 = on != null ? on : voiced[0].t, after = voiced.filter(x => x.t >= t0 + 0.05 && x.t <= t0 + 1.2);
+    const pool = after.length >= 3 ? after : voiced; const ms = pool.map(x => x.m).sort((a, b) => a - b), med = ms[Math.floor(ms.length / 2)];
+    const cents = Math.round((med - target) * 100), octave = Math.abs(Math.round(med - target)) === 12;
+    let det = null; for (let i = 0; i + 2 < tr.length; i++) { if (tr[i].t < t0) continue; if ([0, 1, 2].every(k => tr[i + k].m != null && Math.abs(tr[i + k].m - target) < 0.5)) { det = tr[i].t - t0; break; } }
+    const stable = pool.filter(x => Math.abs(x.m - med) < 0.3).length / pool.length;
+    let sus = 0; for (const x of tr) if (x.t >= t0 && x.m != null && Math.abs(x.m - target) < 0.5) sus = x.t - t0;
+    return { ok: Math.abs(cents) <= 50, cents, heard: midiName(Math.round(med)), octave, detMs: det != null ? Math.round(det * 1000 + 43) : null, stable: Math.round(stable * 100), sustain: +sus.toFixed(2), peakDb: Math.round(db(pk.p)) };
+  }
+  // FFT (radix 2)
+  function fft(re, im) {
+    const n = re.length; for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+    for (let len = 2; len <= n; len <<= 1) { const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let k = 0; k < len / 2; k++) { const ur = re[i + k], ui = im[i + k], vr = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci, vi = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr; re[i + k] = ur + vr; im[i + k] = ui + vi; re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+  }
+  function chroma(buf, sr, from, N = 16384) {
+    const re = new Float64Array(N), im = new Float64Array(N);
+    for (let i = 0; i < N; i++) re[i] = (buf[from + i] || 0) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
+    fft(re, im); const c = new Float64Array(12), K = N / 2, mag = new Float64Array(K);
+    for (let k = 1; k < K; k++) mag[k] = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+    // Spektrale Spitzen sammeln
+    const lo = Math.floor(75 * N / sr), hi = Math.ceil(2000 * N / sr), pk = []; let mx0 = 0;
+    for (let k = lo; k < hi; k++) if (mag[k] > mag[k - 1] && mag[k] >= mag[k + 1] && mag[k] > mag[k - 2] && mag[k] >= mag[k + 2]) { const a = mag[k - 1], b = mag[k], cc = mag[k + 1], d = (a - cc) / (2 * (a - 2 * b + cc) || 1); pk.push({ f: (k + d) * sr / N, a: b }); mx0 = Math.max(mx0, b); }
+    const P = pk.filter(p => p.a > mx0 * 0.02).sort((x, y) => x.f - y.f);
+    // Obertöne tieferer Spitzen abziehen (sonst klingt z. B. die 5. Harmonische von E wie G♯)
+    for (let i = 0; i < P.length; i++) { const q = P[i]; q.r = q.a; for (let j = 0; j < i; j++) { const p = P[j], h = q.f / p.f, k = Math.round(h); if (k >= 2 && k <= 9 && Math.abs(1200 * Math.log2(h / k)) < 45) q.r = Math.max(0, q.r - p.a * Math.pow(0.75, k - 1)); } }
+    P.forEach(p => { if (p.f > 1600 || p.r <= 0) return; const m = toMidi(p.f); if (Math.abs(m - Math.round(m)) > 0.3) return; c[((Math.round(m) % 12) + 12) % 12] += Math.sqrt(p.r) / Math.sqrt(1 + p.f / 500); });
+    const mx = Math.max(...c) || 1; return Array.from(c).map(x => x / mx);
+  }
+  const TPL = { '': [0, 4, 7], m: [0, 3, 7], '7': [0, 4, 7, 10], '5': [0, 7] };
+  function chordResult(buf, sr, root, type) {
+    const on = onsets(buf, sr)[0] || 0, from = Math.floor((on + 0.25) * sr), N = 16384;
+    if (from + N > buf.length) return { ok: false, why: 'zu kurz / kein Anschlag' };
+    const c = chroma(buf, sr, from, N), sc = [];
+    for (let r = 0; r < 12; r++) for (const [t, iv] of Object.entries(TPL)) { const v = new Array(12).fill(0); iv.forEach(i => (v[(r + i) % 12] = 1)); let dot = 0, n1 = 0, n2 = 0; for (let k = 0; k < 12; k++) { dot += v[k] * c[k]; n1 += v[k]; n2 += c[k] * c[k]; } sc.push({ r, t, s: dot / Math.sqrt(n1 * n2) }); }
+    sc.sort((a, b) => b.s - a.s);
+    const want = sc.findIndex(x => x.r === root && x.t === type), best = sc[0], same = x => x.r === root && x.t === type;
+    const rival = sc.find(x => !same(x) && !(x.r === root && (x.t === '5' || type === '5')));
+    const exp = TPL[type].map(i => (root + i) % 12), third = type === 'm' ? (root + 4) % 12 : type === '' || type === '7' ? (root + 3) % 12 : null;
+    return { ok: want === 0, rootOk: best.r === root, heard: NAMES[best.r] + (best.t === '' ? '' : best.t), rank: want + 1, margin: +(sc[want].s - (rival ? rival.s : 0)).toFixed(3), tones: exp.map(p => +c[p].toFixed(2)), wrongThird: third != null ? +c[third].toFixed(2) : null, chroma: c.map(x => +x.toFixed(2)) };
+  }
+  return { yin, track, onsets, noteResult, chordResult, chroma, midiName, hz, toMidi, db, peak, rms, NAMES };
+})();
+
+/* =========================================================
+   Audio: Eingang, Aufnahme, Klicks
+   ========================================================= */
+const AU = (() => {
+  let ctx = null, stream = null, src = null, split = null, pick = null, an = null, rec = null, chunks = null, armedAt = 0, devLabel = '', settings = {}, wlLoaded = false, mode = '';
+  const WORKLET = `class R extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage({f:currentFrame,d:c.slice(0)});return true}}registerProcessor('rec',R);`;
+  async function start(deviceId, channel) {
+    stop();
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    if (ctx.state !== 'running') await ctx.resume();
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } } });
+    const tr = stream.getAudioTracks()[0]; devLabel = tr.label; settings = tr.getSettings ? tr.getSettings() : {};
+    src = ctx.createMediaStreamSource(stream);
+    const nch = src.channelCount || 1; split = ctx.createChannelSplitter(2); pick = ctx.createGain();
+    src.connect(split);
+    if (channel === 'mix' || nch < 2) { src.connect(pick); pick.channelCount = 1; pick.channelCountMode = 'explicit'; pick.channelInterpretation = 'speakers'; }
+    else split.connect(pick, channel === 'R' ? 1 : 0);
+    an = ctx.createAnalyser(); an.fftSize = 2048; pick.connect(an);
+    let wl = false;
+    try { if (!wlLoaded && ctx.audioWorklet) { const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })); await ctx.audioWorklet.addModule(url); wlLoaded = true; } wl = wlLoaded; } catch (e) { wl = false; }
+    if (wl) {
+      rec = new AudioWorkletNode(ctx, 'rec', { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit' });
+      pick.connect(rec); rec.port.onmessage = e => { if (chunks) chunks.push(e.data); };
+    } else {
+      // Rückfall (z. B. lokal geöffnete Datei): ScriptProcessor
+      rec = ctx.createScriptProcessor(1024, 1, 1); const mute = ctx.createGain(); mute.gain.value = 0;
+      pick.connect(rec); rec.connect(mute).connect(ctx.destination);
+      rec.onaudioprocess = e => { if (chunks) chunks.push({ f: Math.round(e.playbackTime * ctx.sampleRate), d: e.inputBuffer.getChannelData(0).slice(0) }); };
+    }
+    mode = wl ? 'AudioWorklet' : 'ScriptProcessor';
+    return { label: devLabel, settings, sr: ctx.sampleRate, channels: nch };
+  }
+  function stop() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; try { src && src.disconnect(); rec && rec.disconnect(); } catch (e) { } }
+  function level() { if (!an) return null; const b = new Float32Array(an.fftSize); an.getFloatTimeDomainData(b); let p = 0, s = 0; for (const x of b) { p = Math.max(p, Math.abs(x)); s += x * x; } return { buf: b, peak: p, rms: Math.sqrt(s / b.length) }; }
+  function arm() { chunks = []; armedAt = ctx.currentTime; }
+  function take() {
+    const c = chunks || []; chunks = null; if (!c.length) return { buf: new Float32Array(0), f0: 0 };
+    const n = c.reduce((a, x) => a + x.d.length, 0), buf = new Float32Array(n); let o = 0; c.forEach(x => { buf.set(x.d, o); o += x.d.length; });
+    return { buf, f0: c[0].f };
+  }
+  function click(t, acc) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = acc ? 1760 : 1320; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.6, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.06); }
+  async function devices() { const d = await navigator.mediaDevices.enumerateDevices(); return d.filter(x => x.kind === 'audioinput'); }
+  return { start, stop, level, arm, take, click, devices, get ctx() { return ctx; }, info: () => ({ label: devLabel, settings, sr: ctx && ctx.sampleRate, baseLatency: ctx && ctx.baseLatency, outputLatency: ctx && ctx.outputLatency, capture: mode }) };
+})();
+
+/* =========================================================
+   Testablauf
+   ========================================================= */
+const BEAR = document.querySelector('header .hoogi') ? document.querySelector('header .hoogi').outerHTML : '';
+const say = t => `<div class="say">${BEAR}<p>${t}</p></div>`;
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const R = { started: new Date().toISOString(), ua: navigator.userAgent, setup: {}, noise: null, level: null, strings: [], notes: [], tech: [], chords: [], timing: null, loop: null };
+let devId = '', chan = 'L', meterRaf = 0;
+
+const OPEN = [['tiefe E-Saite leer', 40], ['A-Saite leer', 45], ['D-Saite leer', 50], ['G-Saite leer', 55], ['H-Saite leer', 59], ['hohe E-Saite leer', 64]];
+const NOTES = [['tiefe E-Saite, 1. Bund', 41], ['A-Saite, 3. Bund', 48], ['D-Saite, 7. Bund', 57], ['G-Saite, 7. Bund', 62], ['H-Saite, 7. Bund', 66], ['hohe E-Saite, 5. Bund', 69], ['hohe E-Saite, 12. Bund', 76], ['hohe E-Saite, 17. Bund', 81]];
+const CHORDS = [['E-Dur (offen)', 4, ''], ['e-Moll (offen)', 4, 'm'], ['A-Dur (offen)', 9, ''], ['a-Moll (offen)', 9, 'm'], ['C-Dur (offen)', 0, ''], ['G-Dur (offen)', 7, ''], ['D-Dur (offen)', 2, ''], ['A7 (offen)', 9, '7'], ['A5-Powerchord (5. Bund, tiefe E)', 9, '5']];
+const STEPS = ['Start', 'Gerät', 'Rauschen', 'Pegel', 'Leersaiten', 'Töne', 'Technik', 'Akkorde', 'Timing', 'Loopback', 'Ergebnis'];
+let step = 0;
+function steps() { $('#steps').innerHTML = STEPS.map((s, i) => `<span class="${i === step ? 'on' : i < step ? 'done' : ''}">${i < step ? '✓ ' : ''}${s}</span>`).join(''); }
+function go(i) { step = i; steps(); cancelAnimationFrame(meterRaf); VIEWS[STEPS[i]](); window.scrollTo(0, 0); }
+
+// Aufnahme mit Countdown
+async function capture(el, secs, label) {
+  el = el || document.createElement('div');
+  for (let k = 3; k > 0; k--) { el.innerHTML = `<div class="muted">${label}</div><div class="big">${k}</div>`; await sleep(600); }
+  AU.arm(); const t0 = performance.now();
+  while (performance.now() - t0 < secs * 1000) { const left = Math.ceil(secs - (performance.now() - t0) / 1000); el.innerHTML = `<div class="muted">${label}</div><div class="big">Jetzt! <span class="small muted">(${left} s)</span></div>`; await sleep(100); }
+  const r = AU.take(); el.innerHTML = '<div class="muted">Auswertung …</div>'; await sleep(30); return r;
+}
+function liveMeter(sel) {
+  const tick = () => { const L = AU.level(); const el = $(sel); if (L && el) { const pd = MT.db(L.peak), w = Math.max(0, Math.min(100, (pd + 60) / 60 * 100)); el.querySelector('i').style.width = w + '%'; const tn = el.parentElement.querySelector('.tuner'); if (tn) { const y = L.rms > 0.004 ? MT.yin(L.buf, 0, 2048, AU.ctx.sampleRate) : { f: 0 }; if (y.f) { const m = MT.toMidi(y.f), n = Math.round(m); tn.textContent = MT.midiName(n); el.parentElement.querySelector('.cents').textContent = `${y.f.toFixed(1)} Hz · ${((m - n) * 100 >= 0 ? '+' : '')}${Math.round((m - n) * 100)} Cent`; } } const pk = el.parentElement.querySelector('.pk'); if (pk) pk.textContent = `${pd.toFixed(1)} dBFS${L.peak > 0.985 ? ' · ÜBERSTEUERT' : ''}`; } meterRaf = requestAnimationFrame(tick); };
+  cancelAnimationFrame(meterRaf); tick();
+}
+// Mehrere Aufgaben nacheinander, je bis zu 2 Versuche
+async function runList(list, key, secs, analyze, describe) {
+  const box = $('#task'), out = $('#res'); R[key] = [];
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i]; let res = null, tries = 0;
+    while (tries < 2) {
+      tries++; $('#which').innerHTML = `<div class="muted small">Aufgabe ${i + 1} von ${list.length}${tries > 1 ? ' · 2. Versuch' : ''}</div><div class="prompt">${it[0]}</div><div class="muted small">${describe(it)}</div>`;
+      const r = await capture(box, secs, 'Bereit machen …'); res = analyze(r.buf, AU.ctx.sampleRate, it); res.try = tries;
+      if (res.ok || tries === 2) break;
+      box.innerHTML = `<div class="warn">Nicht erkannt (${res.heard || res.why || '–'}) – noch ein Versuch.</div>`; await sleep(1200);
+    }
+    R[key].push(Object.assign({ task: it[0] }, res));
+    out.innerHTML = table(R[key]);
+  }
+  box.innerHTML = '<div class="ok">Fertig.</div>'; $('#next').disabled = false;
+}
+const table = rows => `${rows.some(r => r.rank != null) ? '<p class="small muted">✗ heißt hier: Die Erkennung lag daneben – nicht du. Genau das will ich messen.</p>' : ''}<table><tr><th>Aufgabe</th><th>Ergebnis</th><th>Details</th></tr>${rows.map(r => `<tr><td>${r.task}</td><td><span class="att ${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓' : '✗'}</span>${r.heard || r.why || ''}${r.try > 1 ? ' <span class="muted small">(2. Versuch)</span>' : ''}</td><td class="small muted">${detail(r)}</td></tr>`).join('')}</table>`;
+const detail = r => [r.cents != null ? `${r.cents > 0 ? '+' : ''}${r.cents} Cent` : '', r.detMs != null ? `erkannt nach ${r.detMs} ms` : '', r.stable != null ? `stabil ${r.stable} %` : '', r.sustain != null ? `trackbar ${r.sustain} s` : '', r.rank != null ? `Rang ${r.rank}, Abstand ${r.margin}` : '', r.extra || ''].filter(Boolean).join(' · ');
+
+const VIEWS = {
+  Start() {
+    $('#app').innerHTML = `${say('Hallo! Mit diesem Test finde ich heraus, wie zuverlässig der Rechner deine Gitarre hört. Das ist die Grundlage für die macOS-App, die dein Spiel live bewerten soll. Der Test dauert etwa 10 bis 15 Minuten.')}
+      <div class="card"><h2>Was du brauchst</h2><ul>
+        <li>Deine E-Gitarre am Audio-Interface (z. B. Scarlett, Eingang <b>INST</b> / Hi-Z) – oder die Westerngitarre vor dem Mikrofon.</li>
+        <li><b>Kopfhörer</b> am Interface (für den Timing-Test, damit das Klicken nicht mit aufgenommen wird).</li>
+        <li>Eine gestimmte Gitarre – Schritt 2 hat einen Stimmgerät-Anzeiger.</li>
+        <li>Am besten <b>Chrome</b> auf dem Mac. Safari geht meist auch.</li></ul>
+        <p class="small muted">Alles bleibt auf deinem Rechner. Es wird nichts hochgeladen. Am Ende bekommst du eine Ergebnisdatei, die du mir im Chat schickst.</p>
+        <p class="small muted">Du kannst den Test auch zweimal machen: einmal mit E-Gitarre am Interface, einmal mit Westerngitarre am Mikrofon.</p>
+        <button class="btn" id="go">Mikrofon/Eingang freigeben und starten</button> <span id="err" class="bad small"></span></div>`;
+    $('#go').onclick = async () => { try { if (!navigator.mediaDevices) throw new Error('Kein Audio-Eingang verfügbar – bitte die Seite über https (z. B. GitHub Pages) öffnen.'); const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); go(1); } catch (e) { $('#err').textContent = 'Fehler: ' + e.message; } };
+  },
+  async Gerät() {
+    const ds = await AU.devices();
+    if (!devId && ds.length) { const sc = ds.find(d => /scarlett|focusrite|interface|usb audio/i.test(d.label)); devId = (sc || ds[0]).deviceId; }
+    $('#app').innerHTML = `<div class="card"><h2>Eingang wählen und stimmen</h2>
+      <div class="row"><label>Gerät <select id="dev">${ds.map(d => `<option value="${d.deviceId}" ${d.deviceId === devId ? 'selected' : ''}>${d.label || 'Eingang ' + d.deviceId.slice(0, 6)}</option>`).join('')}</select></label>
+      <label>Kanal <select id="ch"><option value="L" ${chan === 'L' ? 'selected' : ''}>Eingang 1 (links)</option><option value="R" ${chan === 'R' ? 'selected' : ''}>Eingang 2 (rechts)</option><option value="mix" ${chan === 'mix' ? 'selected' : ''}>Mono-Mix</option></select></label></div>
+      <p class="small muted" id="info"></p>
+      <div class="meter" id="m"><i></i></div><div class="row" style="margin-top:6px"><span class="small muted pk"></span></div>
+      <div class="row" style="margin-top:12px;align-items:baseline"><span class="tuner">–</span><span class="cents"></span></div>
+      ${say('Spiel ein paar Saiten an. Der Balken sollte beim kräftigen Anschlag bis etwa ins Gelbe gehen, aber nie „ÜBERSTEUERT“ zeigen. Stell sonst den Gain-Regler am Interface nach. Die Tonanzeige darunter hilft dir beim Stimmen.')}
+      <button class="btn" id="next">Weiter</button></div>`;
+    const apply = async () => { try { const i = await AU.start(devId, chan); R.setup = Object.assign({ device: i.label, channel: chan, sampleRate: i.sr, channels: i.channels, settings: i.settings }, AU.info()); $('#info').textContent = `${i.label} · ${i.sr} Hz · ${i.channels} Kanal/Kanäle · Echo-/Rauschunterdrückung: ${i.settings.echoCancellation ? 'an' : 'aus'}/${i.settings.noiseSuppression ? 'an' : 'aus'}`; liveMeter('#m'); } catch (e) { $('#info').innerHTML = `<span class="bad">Fehler: ${e.message}</span>`; } };
+    $('#dev').onchange = e => { devId = e.target.value; apply(); }; $('#ch').onchange = e => { chan = e.target.value; apply(); };
+    $('#next').onclick = () => go(2); await apply();
+  },
+  Rauschen() {
+    $('#app').innerHTML = `<div class="card"><h2>Grundrauschen</h2>${say('Jetzt 3 Sekunden Ruhe: Gitarre angeschlossen lassen, Saiten mit der Hand abdämpfen, nicht spielen.')}
+      <div id="task"></div><p id="res"></p><button class="btn" id="run">Messen</button> <button class="btn sec" id="next" disabled>Weiter</button></div>`;
+    $('#run').onclick = async () => { $('#run').disabled = true; const r = await capture($('#task'), 3, 'Ruhe bitte …'); if (!r.buf.length) { $('#task').innerHTML = '<div class="bad">Keine Aufnahme angekommen – Eingang in Schritt „Gerät“ prüfen.</div>'; $('#run').disabled = false; return; } const n = MT.rms(r.buf, 0, r.buf.length), p = MT.peak(r.buf);
+      // Brummen (50/100 Hz) grob prüfen
+      const c = r.buf.length > 16384 ? MT.chroma(r.buf, AU.ctx.sampleRate, 0) : null;
+      R.noise = { rmsDb: Math.round(MT.db(n)), peakDb: Math.round(MT.db(p.p)), samples: r.buf.length };
+      $('#task').innerHTML = `<div class="${R.noise.rmsDb < -60 ? 'ok' : R.noise.rmsDb < -45 ? 'warn' : 'bad'}">Rauschen: ${R.noise.rmsDb} dBFS (RMS), Spitze ${R.noise.peakDb} dBFS</div><p class="small muted">${R.noise.rmsDb < -60 ? 'Sehr ruhig.' : R.noise.rmsDb < -45 ? 'In Ordnung.' : 'Recht laut – Brummen, Lüfter oder hoher Gain? Das kann die Erkennung stören.'}</p>`;
+      $('#next').disabled = false; $('#run').disabled = false; $('#run').textContent = 'Nochmal messen'; };
+    $('#next').onclick = () => go(3);
+  },
+  Pegel() {
+    $('#app').innerHTML = `<div class="card"><h2>Pegel</h2>${say('Schlag 3 Sekunden lang kräftig einen offenen E-Dur-Akkord – so laut, wie du beim Üben maximal spielst.')}
+      <div id="task"></div><p id="res"></p><button class="btn" id="run">Aufnehmen</button> <button class="btn sec" id="next" disabled>Weiter</button></div>`;
+    $('#run').onclick = async () => { $('#run').disabled = true; const r = await capture($('#task'), 3, 'Gleich kräftig anschlagen …'); if (!r.buf.length) { $('#task').innerHTML = '<div class="bad">Keine Aufnahme angekommen – Eingang prüfen.</div>'; $('#run').disabled = false; return; } const p = MT.peak(r.buf), pd = Math.round(MT.db(p.p));
+      R.level = { peakDb: pd, clipped: p.clip, headroomDb: -pd, snrDb: R.noise ? pd - R.noise.rmsDb : null };
+      const okk = pd < -1 && pd > -24; $('#task').innerHTML = `<div class="${p.clip ? 'bad' : okk ? 'ok' : 'warn'}">Spitze: ${pd} dBFS${p.clip ? ` · ${p.clip} übersteuerte Samples` : ''}${R.level.snrDb != null ? ` · Abstand zum Rauschen: ${R.level.snrDb} dB` : ''}</div><p class="small muted">${p.clip ? 'Übersteuert – Gain am Interface etwas zurückdrehen und nochmal.' : pd < -24 ? 'Recht leise – Gain etwas hochdrehen und nochmal.' : 'Guter Pegel.'}</p>`;
+      $('#next').disabled = false; $('#run').disabled = false; $('#run').textContent = 'Nochmal'; };
+    $('#next').onclick = () => go(4);
+  },
+  Leersaiten() { listView('Leersaiten', 'Zupf die Saite einmal an und lass sie klingen.', OPEN, 'strings', 2.5, (b, sr, it) => MT.noteResult(b, sr, it[1]), it => `Erwartet: ${MT.midiName(it[1])} (${MT.hz(it[1]).toFixed(1)} Hz)`, 5); },
+  Töne() { listView('Gegriffene Töne', 'Greif den Ton, schlag ihn einmal an und lass ihn klingen.', NOTES, 'notes', 2.5, (b, sr, it) => MT.noteResult(b, sr, it[1]), it => `Erwartet: ${MT.midiName(it[1])}`, 6); },
+  Technik() {
+    const T = [['Ganzton-Bend: G-Saite 7. Bund (D) auf E ziehen und halten', 62, 'bend'], ['Hammer-on: G-Saite 5. Bund anschlagen, dann 7. Bund hämmern', 60, 'ham'], ['Vibrato: H-Saite 8. Bund (G), 2 Sekunden mit Vibrato', 67, 'vib'], ['Gedämpfter Anschlag (Palm-Mute) auf der tiefen E-Saite, 4× im Takt', 40, 'pm']];
+    listView('Spieltechniken', 'Diese Techniken muss die App später auseinanderhalten.', T, 'tech', 3, (b, sr, it) => techResult(b, sr, it), () => '', 7);
+  },
+  Akkorde() { listView('Akkorde', 'Einmal kräftig anschlagen (abwärts) und klingen lassen.', CHORDS, 'chords', 2.5, (b, sr, it) => MT.chordResult(b, sr, it[1], it[2]), it => it[2] === 'm' ? 'Achtung: Moll – die App muss Dur und Moll unterscheiden.' : '', 8); },
+  Timing() { timingView(false); },
+  Loopback() { timingView(true); },
+  Ergebnis() {
+    AU.stop(); const S = summary();
+    $('#app').innerHTML = `<div class="card"><h2>Ergebnis</h2>${say('Danke! Schick mir die Datei oder den Text im Chat. Damit stimme ich die Erkennung für die macOS-App ab.')}
+      <table>${S.map(([k, v, c]) => `<tr><th>${k}</th><td class="${c || ''}">${v}</td></tr>`).join('')}</table>
+      <div class="row" style="margin-top:14px"><button class="btn" id="dl">Ergebnis als Datei speichern</button><button class="btn sec" id="cp">Text kopieren</button><span id="cpok" class="ok small"></span></div>
+      <h3>Rohdaten</h3><pre id="raw"></pre><button class="btn sec" id="again">Test mit anderem Eingang wiederholen</button></div>`;
+    const txt = JSON.stringify(R, null, 1); $('#raw').textContent = txt;
+    $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = `audiotest-${(R.setup.device || 'eingang').replace(/[^\w-]+/g, '_').slice(0, 30)}-${new Date().toISOString().slice(0, 10)}.json`; a.click(); };
+    $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(txt); $('#cpok').textContent = 'Kopiert.'; } catch (e) { $('#raw').focus(); $('#cpok').textContent = 'Bitte den Text unten markieren und kopieren.'; } };
+    $('#again').onclick = () => { Object.assign(R, { started: new Date().toISOString(), noise: null, level: null, strings: [], notes: [], tech: [], chords: [], timing: null, loop: null }); go(1); };
+  }
+};
+function listView(title, hint, list, key, secs, analyze, describe, nextIdx) {
+  $('#app').innerHTML = `<div class="card"><h2>${title}</h2>${say(hint + ' Nach dem Countdown „Jetzt!“ spielen. Andere Saiten bitte abdämpfen.')}
+    <div id="which"></div><div id="task" style="min-height:90px"></div>
+    <div class="row"><button class="btn" id="run">Start</button><button class="btn sec" id="skip">Überspringen</button><span class="grow"></span><button class="btn sec" id="next" disabled>Weiter</button></div>
+    <div id="res" style="margin-top:12px"></div></div>`;
+  $('#run').onclick = async () => { $('#run').disabled = true; $('#skip').disabled = true; await runList(list, key, secs, analyze, describe); $('#run').disabled = false; $('#run').textContent = 'Nochmal alles'; };
+  $('#skip').onclick = () => { R[key] = R[key] || []; R[key].skipped = true; go(nextIdx); };
+  $('#next').onclick = () => go(nextIdx);
+}
+function techResult(buf, sr, it) {
+  const tr = MT.track(buf, sr), v = tr.filter(x => x.m != null && x.c > 0.75), on = MT.onsets(buf, sr);
+  if (!v.length) return { ok: false, why: 'kein Ton erkannt' };
+  const ms = v.map(x => x.m);
+  if (it[2] === 'bend') { const base = Math.min(...ms.slice(0, 6)), mx = Math.max(...ms); const up = Math.round((mx - it[1]) * 100); return { ok: up > 150 && up < 260, heard: `Bend bis ${up > 0 ? '+' : ''}${up} Cent`, extra: `Start ${MT.midiName(Math.round(base))}, höchster ${MT.midiName(Math.round(mx))}, ${v.length} Messpunkte` }; }
+  if (it[2] === 'ham') { const a = v.filter(x => Math.abs(x.m - 60) < 0.5), b = v.filter(x => Math.abs(x.m - 62) < 0.5); const order = a.length && b.length && a[0].t < b[0].t; return { ok: !!order, heard: order ? 'C → D erkannt' : `${a.length ? 'C' : '–'} / ${b.length ? 'D' : '–'}`, extra: `${on.length} Anschlag/Anschläge erkannt (ideal: 1)` }; }
+  if (it[2] === 'vib') { const s = v.filter(x => Math.abs(x.m - it[1]) < 0.8).map(x => x.m), mean = s.reduce((a, x) => a + x, 0) / (s.length || 1), sd = Math.sqrt(s.reduce((a, x) => a + (x - mean) ** 2, 0) / (s.length || 1)); return { ok: s.length > 10, heard: `Vibrato ±${Math.round(sd * 100)} Cent`, extra: `${s.length} Messpunkte auf ${MT.midiName(it[1])}` }; }
+  if (it[2] === 'pm') { const ok = on.length >= 3 && on.length <= 6; return { ok, heard: `${on.length} Anschläge erkannt`, extra: 'erwartet: 4' }; }
+  return { ok: false };
+}
+function timingView(loop) {
+  const bpm = 80, beat = 60 / bpm, N = 16;
+  $('#app').innerHTML = `<div class="card"><h2>${loop ? 'Loopback (optional)' : 'Timing'}</h2>
+    ${loop ? say('Hier messe ich die reine Verzögerung des Systems. Dazu muss dein Eingang die Klicks selbst hören: z. B. Mac-Mikrofon mit Lautsprechern, oder ein Kabel vom Kopfhörer-/Line-Ausgang zurück in Eingang 2 (dann in Schritt „Gerät“ Kanal 2 wählen). Nicht spielen – nur laufen lassen. Wenn das bei dir nicht geht: einfach überspringen.') : say('Über die Kopfhörer kommen 4 Vorzähler-Klicks, dann 16 Klicks (80 BPM). Spiel auf jeden der 16 Klicks einen kurzen, gedämpften Anschlag (Chop) – möglichst genau mit dem Klick.')}
+    <div id="task" style="min-height:90px"></div>
+    <div class="row"><button class="btn" id="run">Start</button><button class="btn sec" id="skip">${loop ? 'Überspringen' : 'Überspringen'}</button><span class="grow"></span><button class="btn sec" id="next" disabled>Weiter</button></div><div id="res"></div></div>`;
+  $('#skip').onclick = () => go(loop ? 10 : 9); $('#next').onclick = () => go(loop ? 10 : 9);
+  $('#run').onclick = async () => {
+    $('#run').disabled = true; const ctx = AU.ctx, sr = ctx.sampleRate;
+    AU.arm(); const t0 = ctx.currentTime + 0.4, clicks = [];
+    for (let k = 0; k < 4 + N; k++) { const t = t0 + k * beat; AU.click(t, k < 4 || (k - 4) % 4 === 0); if (k >= 4) clicks.push(t); }
+    const end = t0 + (4 + N) * beat + 0.6;
+    while (ctx.currentTime < end) { const k = Math.floor((ctx.currentTime - t0) / beat); $('#task').innerHTML = `<div class="big">${k < 0 ? '…' : k < 4 ? 'Vorzähler ' + (k + 1) : Math.min(N, k - 3) + ' / ' + N}</div>`; await sleep(60); }
+    const r = AU.take(); const startT = r.f0 / sr;
+    const ons = MT.onsets(r.buf, sr, { gapMs: 200 }).map(t => t + startT);
+    const offs = clicks.map(c => { let best = null; ons.forEach(o => { const d = o - c; if (d > -0.25 && d < 0.45 && (best == null || Math.abs(d) < Math.abs(best))) best = d; }); return best; });
+    const got = offs.filter(x => x != null).map(x => x * 1000), mean = got.reduce((a, x) => a + x, 0) / (got.length || 1), sorted = got.slice().sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)] || 0, sd = Math.sqrt(got.reduce((a, x) => a + (x - mean) ** 2, 0) / (got.length || 1));
+    const res = { bpm, clicks: N, matched: got.length, meanMs: Math.round(mean), medianMs: Math.round(med), sdMs: Math.round(sd), offsetsMs: offs.map(x => x == null ? null : Math.round(x * 1000)), onsetsFound: ons.length, baseLatency: ctx.baseLatency, outputLatency: ctx.outputLatency };
+    if (loop) R.loop = res; else R.timing = res;
+    $('#task').innerHTML = got.length < (loop ? 6 : 8) ? `<div class="bad">Nur ${got.length} von ${N} Klicks zugeordnet. ${loop ? 'Hört der Eingang die Klicks wirklich?' : 'Etwas lauter anschlagen und nochmal?'}</div>` :
+      `<div class="ok">${got.length} von ${N} zugeordnet · Median ${res.medianMs} ms nach dem Klick · Streuung ±${res.sdMs} ms</div><p class="small muted">${loop ? 'Das ist die Verzögerung von Ausgabe + Eingabe (Round-Trip).' : 'Darin steckt die Verzögerung des Systems plus dein eigenes Timing. Mit dem Loopback-Schritt kann ich beides trennen.'}</p>`;
+    $('#run').disabled = false; $('#run').textContent = 'Nochmal'; $('#next').disabled = false;
+  };
+}
+function summary() {
+  const pct = a => a && a.length ? `${a.filter(x => x.ok).length} / ${a.length}` : '–';
+  const s = [['Gerät', `${R.setup.device || '–'} · Kanal ${R.setup.channel || '–'} · ${R.setup.sampleRate || '–'} Hz`],
+    ['Rauschen', R.noise ? `${R.noise.rmsDb} dBFS` : '–'], ['Pegel', R.level ? `Spitze ${R.level.peakDb} dBFS${R.level.clipped ? ' (übersteuert)' : ''}` : '–', R.level && R.level.clipped ? 'bad' : ''],
+    ['Leersaiten erkannt', pct(R.strings)], ['Gegriffene Töne erkannt', pct(R.notes)], ['Techniken', pct(R.tech)], ['Akkorde erkannt', pct(R.chords)],
+    ['Timing (Mitspielen)', R.timing ? `Median ${R.timing.medianMs} ms, Streuung ±${R.timing.sdMs} ms` : '–'], ['Loopback (System)', R.loop ? `${R.loop.medianMs} ms Round-Trip` : 'nicht gemessen']];
+  const det = [].concat(R.strings || [], R.notes || []).map(x => x.detMs).filter(x => x != null).sort((a, b) => a - b);
+  if (det.length) s.push(['Erkennungszeit (Median)', `${det[Math.floor(det.length / 2)]} ms nach dem Anschlag`]);
+  return s;
+}
+go(0);
+window.__MT = { MT, AU, R, go };
+</script>
+</body>
+</html>
